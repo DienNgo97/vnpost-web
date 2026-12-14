@@ -1,0 +1,9 @@
+<div class="shell">
+  <nav class="sidebar" aria-label="Hệ thống">
+    <div class="brand">VNPOST Map</div>
+    <a *ngFor="let item of nav" [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+  </nav>
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

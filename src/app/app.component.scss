@@ -1,0 +1,6 @@
+.shell { display: flex; min-height: 100vh; }
+.sidebar { width: 200px; padding: 16px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.brand { font-weight: 700; margin-bottom: 16px; color: var(--brand); }
+.sidebar a { padding: 8px 10px; border-radius: 6px; color: var(--text-primary); text-decoration: none; }
+.sidebar a.active, .sidebar a:hover { background: var(--surface-muted); }
+.content { flex: 1; padding: 24px 32px; }

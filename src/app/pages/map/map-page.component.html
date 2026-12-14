@@ -1,0 +1,25 @@
+<app-page-header title="Bản đồ Việt Nam" subtitle="Hệ thống 1: xem và tìm địa điểm"></app-page-header>
+
+<input
+  class="search"
+  type="search"
+  placeholder="Tìm địa điểm, ví dụ: bưu cục"
+  aria-label="Tìm địa điểm"
+  (input)="onSearch($any($event.target).value)"
+/>
+
+<table class="places" *ngIf="results$ | async as places">
+  <thead>
+    <tr><th>Mã</th><th>Tên</th><th>Loại</th><th>Trạng thái</th><th>Toạ độ</th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let p of places; trackBy: trackById">
+      <td>{{ p.id }}</td>
+      <td>{{ p.name }}</td>
+      <td>{{ p.category }}</td>
+      <td>{{ p.status }}</td>
+      <td>{{ p.lat | number: '1.4-4' }}, {{ p.lng | number: '1.4-4' }}</td>
+    </tr>
+    <tr *ngIf="places.length === 0"><td colspan="5">Không có kết quả</td></tr>
+  </tbody>
+</table>

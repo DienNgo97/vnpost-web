@@ -1,0 +1,4 @@
+.search { width: 100%; max-width: 420px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 16px; font: inherit; }
+.places { width: 100%; border-collapse: collapse; }
+.places th, .places td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.places th { color: var(--text-secondary); font-weight: 600; }
