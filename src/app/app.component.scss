@@ -1,6 +1,17 @@
-.shell { display: flex; min-height: 100vh; }
-.sidebar { width: 200px; padding: 16px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.shell { display: flex; height: 100vh; }
+.sidebar { width: 200px; flex-shrink: 0; padding: 16px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
 .brand { font-weight: 700; margin-bottom: 16px; color: var(--brand); }
 .sidebar a { padding: 8px 10px; border-radius: 6px; color: var(--text-primary); text-decoration: none; }
 .sidebar a.active, .sidebar a:hover { background: var(--surface-muted); }
-.content { flex: 1; padding: 24px 32px; }
+.account { margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-top: 1px solid var(--border); }
+.who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account .link { align-self: flex-start; }
+.content { flex: 1; min-width: 0; overflow: auto; padding: 24px 32px; }
+/* The map page fills the whole content area. */
+.content:has(app-map-page) { padding: 0; overflow: hidden; }
+@media (max-width: 760px) {
+  .shell { flex-direction: column; }
+  .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px; }
+  .brand { margin: 0 8px 0 0; }
+  .account { margin: 0 0 0 auto; border: 0; flex-direction: row; }
+}

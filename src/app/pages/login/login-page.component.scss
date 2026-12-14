@@ -1,0 +1,8 @@
+.login { max-width: 380px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; }
+.tabs button { flex: 1; padding: 8px; border: 1px solid var(--border); background: #fff; border-radius: 6px; cursor: pointer; font: inherit; }
+.tabs button.active { border-color: var(--brand); color: var(--brand); font-weight: 600; }
+.tabs button:disabled { opacity: 0.5; cursor: not-allowed; }
+form { display: flex; flex-direction: column; gap: 12px; }
+.hint, .info { color: var(--text-secondary); margin: 0 0 12px; }
+.error { color: var(--danger); margin-top: 12px; }

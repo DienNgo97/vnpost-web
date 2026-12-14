@@ -1,0 +1,12 @@
+form { display: flex; flex-direction: column; gap: 12px; }
+h2 { font-size: 17px; margin: 0; }
+.muted { color: var(--text-secondary); margin: 0; }
+fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+legend { font-weight: 600; padding: 0 4px; }
+.position { margin: 0; }
+.hours { display: flex; gap: 6px; align-items: center; }
+.hours select, .hours input { width: auto; }
+.radio { flex-direction: row; align-items: center; gap: 6px; }
+.radio input { width: auto; }
+.actions { display: flex; gap: 8px; }
+.error { color: var(--danger); margin: 0; }

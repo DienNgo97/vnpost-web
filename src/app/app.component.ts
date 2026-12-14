@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 
+import { AuthService } from './core/auth/auth.service';
+
 interface NavItem {
   path: string;
   label: string;
@@ -17,4 +19,6 @@ export class AppComponent {
     { path: '/appeal', label: 'Appeal' },
     { path: '/admin', label: 'Dashboard' },
   ];
+
+  constructor(readonly auth: AuthService) {}
 }

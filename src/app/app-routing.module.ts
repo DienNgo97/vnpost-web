@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'map' },
+  { path: 'login', loadChildren: () => import('./pages/login/login.module').then((m) => m.LoginModule) },
   { path: 'map', loadChildren: () => import('./pages/map/map.module').then((m) => m.MapModule) },
   {
     path: 'moderation',

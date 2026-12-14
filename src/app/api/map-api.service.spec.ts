@@ -30,4 +30,20 @@ describe('MapApiService', () => {
     expect(req.request.method).toBe('GET');
     req.flush({});
   });
+
+  it('posts a suggestion with only the changes and media ids', () => {
+    api.createSuggestion('VNP-000002', { name: 'Mới' }, [7]).subscribe();
+    const req = backend.expectOne(`${environment.api.map}/api/places/VNP-000002/suggestions`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ changes: { name: 'Mới' }, mediaIds: [7] });
+    req.flush({ id: 1, state: 'PENDING' });
+  });
+
+  it('caches categories', () => {
+    api.categories().subscribe();
+    api.categories().subscribe();
+    const reqs = backend.match(`${environment.api.map}/api/categories`);
+    expect(reqs.length).toBe(1);
+    reqs[0].flush({ POST_OFFICE: 'Bưu cục' });
+  });
 });

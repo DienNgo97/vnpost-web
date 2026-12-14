@@ -2,6 +2,15 @@
   <nav class="sidebar" aria-label="Hệ thống">
     <div class="brand">VNPOST Map</div>
     <a *ngFor="let item of nav" [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+    <div class="account">
+      <ng-container *ngIf="auth.user$ | async as user; else guest">
+        <span class="who" [title]="user.email || user.phone || ''">{{ user.displayName }}</span>
+        <button type="button" class="link" (click)="auth.logout()">Đăng xuất</button>
+      </ng-container>
+      <ng-template #guest>
+        <button type="button" class="link" routerLink="/login">Đăng nhập</button>
+      </ng-template>
+    </div>
   </nav>
   <main class="content">
     <router-outlet></router-outlet>

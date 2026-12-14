@@ -1,0 +1,73 @@
+<form (ngSubmit)="submit()" #f="ngForm">
+  <h2>{{ isEdit ? 'Đề xuất chỉnh sửa' : 'Thêm địa điểm mới' }}</h2>
+  <p class="muted">
+    {{ isEdit ? 'Chỉ những thông tin bạn thay đổi được gửi đi.' : 'Địa điểm sẽ hiện trên bản đồ sau khi được kiểm duyệt.' }}
+  </p>
+
+  <fieldset>
+    <legend>Thông tin cơ bản</legend>
+    <label>Tên <input name="name" required maxlength="200" [(ngModel)]="name" /></label>
+    <label>
+      Phân loại
+      <select name="category" required [(ngModel)]="category">
+        <option value="" disabled>Chọn phân loại</option>
+        <option *ngFor="let c of categoryCodes" [value]="c">{{ categories[c] }}</option>
+      </select>
+    </label>
+    <label>Số điện thoại <input name="phone" type="tel" pattern="[0-9+ ]{8,20}" [(ngModel)]="phone" /></label>
+    <label>Website <input name="website" type="url" pattern="https?://.*" maxlength="255" [(ngModel)]="website" placeholder="https://" /></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Địa chỉ</legend>
+    <p class="position">
+      Vị trí trên bản đồ:
+      <strong *ngIf="(lat ?? initial?.lat) != null">{{ (lat ?? initial?.lat) | number: '1.5-5' }}, {{ (lng ?? initial?.lng) | number: '1.5-5' }}</strong>
+      <span class="muted" *ngIf="(lat ?? initial?.lat) == null">bấm vào bản đồ để chọn</span>
+      <span class="muted" *ngIf="isEdit"> (bấm vào bản đồ để đổi vị trí)</span>
+    </p>
+    <label>Số nhà <input name="houseNumber" maxlength="30" [(ngModel)]="houseNumber" /></label>
+    <label>Tên đường <input name="street" maxlength="150" [(ngModel)]="street" /></label>
+    <label>Phường/Xã <input name="wardName" maxlength="100" [(ngModel)]="wardName" /></label>
+    <label>
+      Tỉnh/Thành phố
+      <select name="provinceCode" required [(ngModel)]="provinceCode">
+        <option value="" disabled>Chọn tỉnh/thành</option>
+        <option *ngFor="let p of provinces" [value]="p.code">{{ p.name }}</option>
+      </select>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Giờ mở cửa</legend>
+    <div class="hours" *ngFor="let h of hours; let i = index">
+      <select [name]="'day' + i" [(ngModel)]="h.day">
+        <option *ngFor="let d of [1, 2, 3, 4, 5, 6, 7]" [ngValue]="d">{{ days[d] }}</option>
+      </select>
+      <input [name]="'open' + i" type="time" required [(ngModel)]="h.open" />
+      <input [name]="'close' + i" type="time" required [(ngModel)]="h.close" />
+      <button type="button" class="link" (click)="removeHours(i)" aria-label="Xoá">✕</button>
+    </div>
+    <button type="button" class="link" (click)="addHours()">+ Thêm khung giờ</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Trạng thái hoạt động</legend>
+    <label class="radio" *ngFor="let s of statuses">
+      <input type="radio" name="status" [value]="s[0]" [(ngModel)]="status" /> {{ s[1] }}
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Hình ảnh</legend>
+    <app-media-picker (mediaIds)="mediaIds = $event"></app-media-picker>
+  </fieldset>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <div class="actions">
+    <button class="primary" type="submit" [disabled]="busy || f.invalid || (lat ?? initial?.lat) == null">
+      {{ isEdit ? 'Gửi đề xuất' : 'Gửi địa điểm' }}
+    </button>
+    <button type="button" (click)="cancelled.emit()">Huỷ</button>
+  </div>
+</form>

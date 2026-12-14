@@ -1,9 +1,18 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { PlaceDetail, PlaceMarker, Province } from './models';
+import {
+  NewPlace,
+  PlaceChanges,
+  PlaceDetail,
+  PlaceMarker,
+  Province,
+  Review,
+  Submitted,
+  UploadTicket,
+} from './models';
 
 export interface BoundingBox {
   minLat: number;
@@ -16,6 +25,8 @@ export interface BoundingBox {
 @Injectable({ providedIn: 'root' })
 export class MapApiService {
   private readonly base = `${environment.api.map}/api`;
+  private provinces$?: Observable<Province[]>;
+  private categories$?: Observable<Record<string, string>>;
 
   constructor(private readonly http: HttpClient) {}
 
@@ -40,6 +51,44 @@ export class MapApiService {
   }
 
   provinces(): Observable<Province[]> {
-    return this.http.get<Province[]>(`${this.base}/provinces`);
+    this.provinces$ ??= this.http.get<Province[]>(`${this.base}/provinces`).pipe(shareReplay(1));
+    return this.provinces$;
+  }
+
+  categories(): Observable<Record<string, string>> {
+    this.categories$ ??= this.http.get<Record<string, string>>(`${this.base}/categories`).pipe(shareReplay(1));
+    return this.categories$;
+  }
+
+  reviews(placeId: string): Observable<Review[]> {
+    return this.http.get<Review[]>(`${this.base}/places/${encodeURIComponent(placeId)}/reviews`);
+  }
+
+  createPlace(body: NewPlace): Observable<Submitted> {
+    return this.http.post<Submitted>(`${this.base}/places`, body);
+  }
+
+  createReview(placeId: string, body: { rating: number; text?: string; mediaIds?: number[] }): Observable<Submitted> {
+    return this.http.post<Submitted>(`${this.base}/places/${encodeURIComponent(placeId)}/reviews`, body);
+  }
+
+  createSuggestion(placeId: string, changes: PlaceChanges, mediaIds: number[] = []): Observable<Submitted> {
+    return this.http.post<Submitted>(`${this.base}/places/${encodeURIComponent(placeId)}/suggestions`, {
+      changes,
+      mediaIds,
+    });
+  }
+
+  createUpload(contentType: string, sizeBytes: number): Observable<UploadTicket> {
+    return this.http.post<UploadTicket>(`${this.base}/media/uploads`, { contentType, sizeBytes });
+  }
+
+  /** PUTs the file straight to MinIO with the presigned URL. */
+  uploadFile(ticket: UploadTicket, file: File): Observable<unknown> {
+    return this.http.put(ticket.uploadUrl, file, { headers: { 'Content-Type': ticket.contentType } });
+  }
+
+  mediaUrl(mediaId: number): string {
+    return `${this.base}/media/${mediaId}`;
   }
 }

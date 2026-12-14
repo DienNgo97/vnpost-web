@@ -1,25 +1,75 @@
-<app-page-header title="Bản đồ Việt Nam" subtitle="Hệ thống 1: xem và tìm địa điểm"></app-page-header>
+<div class="map-layout">
+  <aside class="panel" aria-label="Thông tin địa điểm">
+    <p class="notice" *ngIf="notice" role="status">{{ notice }}</p>
 
-<input
-  class="search"
-  type="search"
-  placeholder="Tìm địa điểm, ví dụ: bưu cục"
-  aria-label="Tìm địa điểm"
-  (input)="onSearch($any($event.target).value)"
-/>
+    <ng-container [ngSwitch]="mode">
+      <ng-container *ngSwitchCase="'browse'">
+        <h1>Bản đồ Việt Nam</h1>
+        <input
+          class="search"
+          type="search"
+          placeholder="Tìm địa điểm, ví dụ: bưu cục"
+          aria-label="Tìm địa điểm"
+          (input)="onSearch($any($event.target).value)"
+        />
+        <ul class="results" *ngIf="searching">
+          <li *ngFor="let p of results; trackBy: trackById">
+            <button type="button" (click)="open(p.id)">
+              <strong>{{ p.name }}</strong>
+              <span>{{ categoryLabel(p.category) }}</span>
+            </button>
+          </li>
+          <li class="muted" *ngIf="results.length === 0">Không có kết quả</li>
+        </ul>
+        <p class="muted" *ngIf="!searching">{{ visibleCount }} địa điểm trong vùng đang xem. Bấm vào chấm xanh để xem chi tiết.</p>
+        <button type="button" class="primary add" (click)="startAdd()">+ Thêm địa điểm</button>
+      </ng-container>
 
-<table class="places" *ngIf="results$ | async as places">
-  <thead>
-    <tr><th>Mã</th><th>Tên</th><th>Loại</th><th>Trạng thái</th><th>Toạ độ</th></tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let p of places; trackBy: trackById">
-      <td>{{ p.id }}</td>
-      <td>{{ p.name }}</td>
-      <td>{{ p.category }}</td>
-      <td>{{ p.status }}</td>
-      <td>{{ p.lat | number: '1.4-4' }}, {{ p.lng | number: '1.4-4' }}</td>
-    </tr>
-    <tr *ngIf="places.length === 0"><td colspan="5">Không có kết quả</td></tr>
-  </tbody>
-</table>
+      <app-place-detail
+        *ngSwitchCase="'detail'"
+        [place]="selected!"
+        [reviews]="reviews"
+        [categories]="categories"
+        [provinces]="provinces"
+        (closed)="backToList()"
+        (review)="startReview()"
+        (suggest)="startSuggest()"
+      ></app-place-detail>
+
+      <app-review-form
+        *ngSwitchCase="'review'"
+        [placeId]="selected!.id"
+        [placeName]="selected!.name"
+        (submitted)="onReviewSent()"
+        (cancelled)="cancelForm()"
+      ></app-review-form>
+
+      <app-place-form
+        *ngSwitchCase="'suggest'"
+        [initial]="selected"
+        [lat]="pickedLat"
+        [lng]="pickedLng"
+        [categories]="categories"
+        [provinces]="provinces"
+        [busy]="busy"
+        [error]="formError"
+        (submitted)="submitSuggestion($event)"
+        (cancelled)="cancelForm()"
+      ></app-place-form>
+
+      <app-place-form
+        *ngSwitchCase="'add'"
+        [lat]="pickedLat"
+        [lng]="pickedLng"
+        [categories]="categories"
+        [provinces]="provinces"
+        [busy]="busy"
+        [error]="formError"
+        (submitted)="submitPlace($event)"
+        (cancelled)="cancelForm()"
+      ></app-place-form>
+    </ng-container>
+  </aside>
+
+  <div class="map" #mapEl [class.picking]="mode === 'add' || mode === 'suggest'"></div>
+</div>

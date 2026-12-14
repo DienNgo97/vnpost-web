@@ -1,0 +1,36 @@
+<section class="login">
+  <app-page-header title="Đăng nhập" subtitle="Cần đăng nhập để đánh giá, đề xuất chỉnh sửa hoặc thêm địa điểm."></app-page-header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" [class.active]="method === 'email'" (click)="choose('email')">Email</button>
+    <button type="button" role="tab" [class.active]="method === 'phone'" (click)="choose('phone')" [disabled]="!phone.configured">
+      Số điện thoại
+    </button>
+  </div>
+  <p class="hint" *ngIf="!phone.configured">Đăng nhập bằng số điện thoại sẽ bật khi cấu hình Firebase.</p>
+
+  <form *ngIf="step === 'enter'" (ngSubmit)="sendCode()" #enterForm="ngForm">
+    <label *ngIf="method === 'email'">
+      Email
+      <input name="email" type="email" required email [(ngModel)]="identifier" autocomplete="email" />
+    </label>
+    <label *ngIf="method === 'phone'">
+      Số điện thoại
+      <input name="phone" type="tel" required pattern="[0-9+ ]{9,15}" [(ngModel)]="identifier" placeholder="0901234567" />
+    </label>
+    <button class="primary" type="submit" [disabled]="busy || enterForm.invalid">Gửi mã</button>
+  </form>
+
+  <form *ngIf="step === 'code'" (ngSubmit)="verify()" #codeForm="ngForm">
+    <p class="info">{{ info }}</p>
+    <label>
+      Mã 6 số
+      <input name="code" inputmode="numeric" required pattern="[0-9]{6}" maxlength="6" [(ngModel)]="code" autocomplete="one-time-code" />
+    </label>
+    <button class="primary" type="submit" [disabled]="busy || codeForm.invalid">Đăng nhập</button>
+    <button class="link" type="button" (click)="step = 'enter'">Đổi {{ method === 'email' ? 'email' : 'số điện thoại' }}</button>
+  </form>
+
+  <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+  <div id="recaptcha-container"></div>
+</section>
